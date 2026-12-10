@@ -1,0 +1,131 @@
+[
+ {
+  "key": "A",
+  "title": "Base del proyecto en Docker (frontend, backend y base de datos)",
+  "labels": [
+   "ready-for-agent"
+  ],
+  "blockedBy": [],
+  "file": "docs/planificacion/tickets/A.md"
+ },
+ {
+  "key": "B",
+  "title": "Registro, inicio de sesión y configuración del Negocio",
+  "labels": [
+   "ready-for-agent"
+  ],
+  "blockedBy": [
+   "A"
+  ],
+  "file": "docs/planificacion/tickets/B.md"
+ },
+ {
+  "key": "C",
+  "title": "Catálogo de Productos, tarifas de IVA y stock inicial",
+  "labels": [
+   "ready-for-agent",
+   "modulo:inventario"
+  ],
+  "blockedBy": [
+   "B"
+  ],
+  "file": "docs/planificacion/tickets/C.md"
+ },
+ {
+  "key": "D",
+  "title": "Kardex y Ajustes de Inventario",
+  "labels": [
+   "ready-for-agent",
+   "modulo:inventario"
+  ],
+  "blockedBy": [
+   "C"
+  ],
+  "file": "docs/planificacion/tickets/D.md"
+ },
+ {
+  "key": "E",
+  "title": "Proveedores y Compras con Costo Promedio Ponderado",
+  "labels": [
+   "ready-for-agent",
+   "modulo:compras"
+  ],
+  "blockedBy": [
+   "C"
+  ],
+  "file": "docs/planificacion/tickets/E.md"
+ },
+ {
+  "key": "F",
+  "title": "Gastos operativos",
+  "labels": [
+   "ready-for-agent",
+   "modulo:compras"
+  ],
+  "blockedBy": [
+   "B"
+  ],
+  "file": "docs/planificacion/tickets/F.md"
+ },
+ {
+  "key": "G",
+  "title": "Clientes y Venta directa con control de stock",
+  "labels": [
+   "ready-for-agent",
+   "modulo:ventas"
+  ],
+  "blockedBy": [
+   "C"
+  ],
+  "file": "docs/planificacion/tickets/G.md"
+ },
+ {
+  "key": "H",
+  "title": "Cobro de Ventas pendientes y Anulación de Venta",
+  "labels": [
+   "ready-for-agent",
+   "modulo:ventas"
+  ],
+  "blockedBy": [
+   "G"
+  ],
+  "file": "docs/planificacion/tickets/H.md"
+ },
+ {
+  "key": "I",
+  "title": "Facturación simulada estilo SRI y RIDE imprimible",
+  "labels": [
+   "ready-for-agent",
+   "modulo:facturacion"
+  ],
+  "blockedBy": [
+   "H"
+  ],
+  "file": "docs/planificacion/tickets/I.md"
+ },
+ {
+  "key": "J",
+  "title": "Panel de Resultados del Negocio",
+  "labels": [
+   "ready-for-agent"
+  ],
+  "blockedBy": [
+   "E",
+   "F",
+   "H"
+  ],
+  "file": "docs/planificacion/tickets/J.md"
+ },
+ {
+  "key": "K",
+  "title": "(Opcional) Carga de datos de ejemplo",
+  "labels": [
+   "ready-for-agent"
+  ],
+  "blockedBy": [
+   "I",
+   "J"
+  ],
+  "file": "docs/planificacion/tickets/K.md"
+ }
+]
