@@ -1,0 +1,3 @@
+# Facturación simulada estilo SRI sin conexión ni firma electrónica en v1
+
+En v1 la emisión de facturas es local y simulada: genera secuenciales (`001-001-000000001`), clave de acceso de 49 dígitos válida bajo Módulo 11, bloqueo educativo configurable para Consumidor Final (por defecto `$50`) y vista RIDE marcada como `DOCUMENTO SIMULADO – SIN VALIDEZ TRIBUTARIA`, sin firma XAdES-BES (`.p12`), sin Web Services SOAP del SRI ni Notas de Crédito simuladas. Se tomó esta frontera para que el emprendedor practique reglas ecuatorianas reales dentro del alcance de 48 horas sin asumir riesgo fiscal ni complejidad criptográfica en v1; la anulación de una venta facturada marca la factura como `Anulada` directamente.

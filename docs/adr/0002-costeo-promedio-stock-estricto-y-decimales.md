@@ -1,0 +1,3 @@
+# Costeo promedio ponderado, bloqueo de stock negativo y precisión decimal
+
+En v1 se decidió calcular el costo de productos inventariables mediante Costo Promedio Ponderado recalculado en cada compra, bloquear la confirmación de ventas si no existe stock suficiente y almacenar costos y cantidades internas con hasta 4 decimales mientras los montos monetarios en dólares se redondean al centavo (`half-up`, 2 decimales) por línea y en totales. Se descartaron FIFO por lotes y la venta con stock negativo porque complican el Kardex y distorsionan el cálculo del costo de ventas; cambiar este invariante luego requiere recalcular el historial de movimientos.
