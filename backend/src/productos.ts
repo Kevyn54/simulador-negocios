@@ -31,7 +31,7 @@ export function productos(db: PrismaClient) {
     });
     if (!p) return res.sendStatus(404);
     res.json(p.kardex.map(m => ({
-      ...m, entrada: m.entrada.toFixed(4), saldo: m.saldo.toFixed(4),
+      ...m, salida: m.salida.toFixed(4), entrada: m.entrada.toFixed(4), saldo: m.saldo.toFixed(4),
       costoUnitario: m.costoUnitario.toFixed(4),
     })));
   });
@@ -46,16 +46,12 @@ export function productos(db: PrismaClient) {
       },
       orderBy: [{ nombre: "asc" }, { codigo: "asc" }],
     });
-    res.set("X-Perfil", res.locals.revision).json(lista.map(ficha));
+    res.json(lista.map(ficha));
   });
 
   const guardar: import("express").RequestHandler = async (req, res) => {
     const negocioId = res.locals.usuario.id;
     const id = req.params.id as string | undefined;
-    const revision = req.get("X-Perfil");
-    if (revision !== undefined && revision !== res.locals.revision) {
-      return res.status(409).json({ error: "La sesión cambió. Recarga la página." });
-    }
     const { nombre, codigo, precioBase, tipo, iva } = req.body ?? {};
     if (!tarifas.includes(iva) || !["BIEN", "SERVICIO"].includes(tipo) ||
         typeof nombre !== "string" || !nombre.trim() || nombre.length > 150 ||

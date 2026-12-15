@@ -12,13 +12,9 @@ export function configuracion(db: PrismaClient) {
       const negocio = await db.negocio.findUniqueOrThrow({
         where: { usuarioId: res.locals.usuario.id },
       });
-      res.set("X-Perfil", res.locals.revision).json(perfil(negocio));
+      res.json(perfil(negocio));
     })
     .put(async (req, res) => {
-      const revision = req.get("X-Perfil");
-      if (revision !== undefined && revision !== res.locals.revision) {
-        return res.status(409).json({ error: "La sesión cambió. Recarga la página antes de editar." });
-      }
       const { nombreComercial, razonSocial, ruc, direccion, telefono, regimen,
         establecimiento, puntoEmision, topeConsumidorFinal } = req.body ?? {};
       const datos = { nombreComercial, razonSocial, ruc, direccion, telefono, regimen,
