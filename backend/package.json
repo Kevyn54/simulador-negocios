@@ -11,7 +11,8 @@
   "private": true,
   "scripts": {
     "test": "node --test test/*.test.ts",
-    "dev": "node --watch src/server.ts",
-    "typecheck": "tsc"
+    "dev": "prisma migrate deploy && node --watch src/server.ts",
+    "typecheck": "tsc",
+    "pretest": "node scripts/migrar-test.mjs"
   }
 }

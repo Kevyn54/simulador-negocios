@@ -1,3 +1,4 @@
+import { acceso } from "./acceso.ts";
 import express from "express";
 import { PrismaClient } from "@prisma/client";
 
@@ -14,5 +15,6 @@ export function createApp(url: string) {
     }
   });
 
+  app.use(express.json({ limit: "16kb" }), acceso(prisma));
   return app;
 }
