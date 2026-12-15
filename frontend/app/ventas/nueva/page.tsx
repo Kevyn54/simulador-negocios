@@ -58,10 +58,14 @@ export default function NuevaVenta() {
     setEnviando(true);
     setError("");
     try {
-      await api("ventas", { ...datos, clienteId, lineas }, clientes.revision);
+      await api("ventas", {
+        ...datos, clienteId, lineas, totalPrevisto: totales.total,
+        tarifas: totales.lineas.map(l => l.tarifa),
+      }, clientes.revision);
       window.location.replace("/ventas");
     } catch (err) {
       setError(mensaje(err));
+      setLineas(prev => [...prev]);
       setEnviando(false);
     }
   }
@@ -119,7 +123,7 @@ export default function NuevaVenta() {
                       max={l.tipoDescuento === "%" ? 100 : undefined} value={l.valorDescuento}
                       onChange={e => cambiar(i, { valorDescuento: e.target.value })} /></label>
                     {producto && <div className="self-end sm:col-span-2 sm:text-right">
-                      <p className="text-sm">IVA {producto.iva} · {producto.tipo === "BIEN" ? "Stock: " + Number(producto.stock) : "Servicio"}</p>
+                      <p className="text-sm">IVA {totales?.lineas[i].tarifa ?? producto.iva} · {producto.tipo === "BIEN" ? "Stock: " + Number(producto.stock) : "Servicio"}</p>
                       <strong className="text-lg text-primary">{totales ? "$" + totales.lineas[i].total : "—"}</strong>
                     </div>}
                   </div>
