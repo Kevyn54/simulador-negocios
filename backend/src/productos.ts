@@ -31,7 +31,7 @@ export function productos(db: PrismaClient) {
     });
     if (!p) return res.sendStatus(404);
     res.json(p.kardex.map(m => ({
-      ...m, entrada: m.entrada.toFixed(4), saldo: m.saldo.toFixed(4),
+      ...m, salida: m.salida.toFixed(4), entrada: m.entrada.toFixed(4), saldo: m.saldo.toFixed(4),
       costoUnitario: m.costoUnitario.toFixed(4),
     })));
   });

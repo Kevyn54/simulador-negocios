@@ -1,3 +1,5 @@
+import { ventas } from "./ventas.ts";
+import { clientes, consumidorFinal } from "./clientes.ts";
 import { productos } from "./productos.ts";
 import { configuracion } from "./negocio.ts";
 import { argon2, createHash, randomBytes, timingSafeEqual } from "node:crypto";
@@ -58,7 +60,7 @@ export function acceso(db: PrismaClient) {
     const sesion = nuevaSesion();
     try {
       await db.usuario.create({
-        data: { correo, hash, salt, ...sesion.datos, negocio: { create: {} } },
+        data: { correo, hash, salt, ...sesion.datos, negocio: { create: { clientes: { create: consumidorFinal } } } },
       });
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
@@ -81,6 +83,16 @@ export function acceso(db: PrismaClient) {
     next();
   });
 
+  router.use((req, res, next) => {
+    const revision = req.get("X-Perfil");
+    if (revision !== undefined && revision !== res.locals.revision) {
+      return res.status(409).json({ error: "La sesión cambió. Recarga la página." });
+    }
+    res.set("X-Perfil", res.locals.revision);
+    next();
+  });
+  router.use("/clientes", clientes(db));
+  router.use("/ventas", ventas(db));
   router.use(configuracion(db));
   router.use("/productos", productos(db));
 
