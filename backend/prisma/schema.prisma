@@ -6,3 +6,27 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+model Usuario {
+  id      String    @id @default(uuid())
+  correo  String    @unique
+  hash    String
+  salt    String
+  sesion  String?   @unique
+  vence   DateTime?
+  negocio Negocio?
+}
+
+model Negocio {
+  usuarioId           String  @id
+  usuario             Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  nombreComercial     String  @default("")
+  razonSocial         String  @default("")
+  ruc                 String  @default("")
+  direccion           String  @default("")
+  telefono            String  @default("")
+  establecimiento     String  @default("001")
+  puntoEmision        String  @default("001")
+  regimen             String  @default("")
+  topeConsumidorFinal Decimal @default(50) @db.Decimal(12, 2)
+}

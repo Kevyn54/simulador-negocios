@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Boxes, ChartColumn, ReceiptText, ShoppingBag, ShoppingCart } from "lucide-react";
 import { Card } from "@/components/ui/card";
 
@@ -16,6 +17,10 @@ export default function Home() {
       <h1 className="mt-3 text-4xl font-bold tracking-tight text-primary sm:text-5xl">
         Simulador de Negocios
       </h1>
+      <div className="mt-7 flex items-center gap-6">
+        <Link href="/ingreso" className="accion">Iniciar sesión</Link>
+        <Link href="/registro" className="enlace">Crear cuenta</Link>
+      </div>
       <h2 className="mt-12 mb-4 text-lg font-semibold">Módulos en desarrollo</h2>
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {modules.map(({ name, icon: Icon }) => (

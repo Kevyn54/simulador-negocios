@@ -19,3 +19,15 @@
   --color-card: white;
   --color-card-foreground: var(--foreground);
 }
+
+@layer components {
+  form label { @apply grid gap-2 text-sm font-semibold; }
+  form input {
+    @apply w-full rounded-lg border border-secondary/50 bg-white px-3 py-2.5 text-base font-normal focus:outline-2 focus:outline-secondary;
+  }
+  .accion {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 font-semibold text-white hover:bg-secondary disabled:opacity-60;
+  }
+  .enlace { @apply cursor-pointer font-semibold text-primary underline underline-offset-4 hover:text-secondary; }
+  [role="alert"] { @apply font-semibold text-destructive; }
+}
