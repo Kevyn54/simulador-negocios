@@ -26,7 +26,11 @@ export function ventas(db: PrismaClient) {
     res.json(lista.map(v => ({
       ...v, total: v.total.toFixed(2), subtotal: v.subtotal.toFixed(2),
       descuento: v.descuento.toFixed(2), iva: v.iva.toFixed(2),
-      lineas: v.lineas.map(l => ({ ...l, costoUnitario: l.costoUnitario.toFixed(4) })),
+      lineas: v.lineas.map(l => ({
+        ...l, costoUnitario: l.costoUnitario.toFixed(4), precioUnitario: l.precioUnitario.toFixed(2),
+        total: l.total.toFixed(2), subtotal: l.subtotal.toFixed(2), iva: l.iva.toFixed(2),
+        descuento: l.descuento.toFixed(2),
+      })),
     })));
   });
 
@@ -51,6 +55,12 @@ export function ventas(db: PrismaClient) {
         AND id IN (${Prisma.join(ids)}) ORDER BY id FOR UPDATE`;
       const productos = await tx.producto.findMany({ where: { negocioId, id: { in: ids } } });
       const { lineas, subtotales, ...importes } = calcular(entradas, productos);
+      const { totalPrevisto, tarifas } = req.body;
+      if ((totalPrevisto !== undefined && totalPrevisto !== importes.total) ||
+          (tarifas !== undefined && (!Array.isArray(tarifas) || tarifas.length !== lineas.length ||
+            lineas.some((l, i) => l.tarifa !== tarifas[i])))) {
+        throw new ErrorVenta("El cálculo cambió. Revisa los importes y vuelve a confirmar.", 409);
+      }
       const creada = await tx.venta.create({
         data: { negocioId, clienteId, formaPago, estado, ...importes, lineas: { create: lineas } },
       });

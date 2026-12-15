@@ -169,3 +169,18 @@ test("un Negocio no ve ni utiliza Clientes, Productos o Ventas de otro", async (
   assert.equal((await a("/productos"))[0].stock, "2.1254");
   for (const ruta of ["/clientes", "/ventas"]) assert.equal((await fetch(base + ruta)).status, 401);
 });
+
+test("si cambia la tarifa después del cálculo se exige revisar antes de confirmar", async () => {
+  const api = await negocio();
+  const [{ id: clienteId }] = await api("/clientes");
+  const p = await api("/productos", bien, 201);
+  const lineas = [{ productoId: p.id, cantidad: "1" }];
+  const calculo = await api("/ventas/calcular", { lineas });
+  const editar = { nombre: p.nombre, tipo: p.tipo, codigo: p.codigo, precioBase: p.precioBase, iva: "0%" };
+  await api("/productos/" + p.id, editar, 200, "PUT");
+  const venta = { ...pago, clienteId, lineas, totalPrevisto: calculo.total, tarifas: ["15%"] };
+  await api("/ventas", venta, 409);
+  assert.deepEqual(await api("/ventas"), []);
+  assert.equal((await api("/productos"))[0].stock, "3.1254");
+  await api("/ventas", { ...venta, totalPrevisto: "1.05", tarifas: ["0%"] }, 201);
+});
