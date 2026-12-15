@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { Menu } from "@/components/menu";
 import { Card } from "@/components/ui/card";
-import { useLista } from "@/lib/directorio";
+import { type EstadoFactura, useLista } from "@/lib/directorio";
 
 type Factura = {
-  id: string; numero: string; fecha: string; estado: string; total: string;
+  id: string; numero: string; fecha: string; estado: EstadoFactura; total: string;
   cliente: { nombre: string; identificacion: string };
 };
 

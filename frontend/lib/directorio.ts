@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { api, mensaje } from "./api";
 
+export type EstadoFactura = "Autorizada (Simulada)" | "Anulada";
+
 export type Cliente = {
   id: string; nombre: string; tipo: string; identificacion: string;
   direccion: string; correo: string; telefono: string;

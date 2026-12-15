@@ -7,13 +7,13 @@ import JsBarcode from "jsbarcode";
 import { Printer } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { api, mensaje } from "@/lib/api";
-import type { Cliente } from "@/lib/directorio";
+import type { Cliente, EstadoFactura } from "@/lib/directorio";
 import "./ride.css";
 
 type Ride = {
-  numero: string; claveAcceso: string; fecha: string; estado: string; sello: string;
+  numero: string; claveAcceso: string; fecha: string; estado: EstadoFactura; sello: string;
   emisor: { nombreComercial: string; razonSocial: string; ruc: string; direccion: string; telefono: string; regimen: string };
-  cliente: Cliente;
+  cliente: Omit<Cliente, "id">;
   subtotales: Record<string, string>;
   venta: {
     fecha: string; formaPago: string; descuento: string; subtotal: string; iva: string; total: string;
