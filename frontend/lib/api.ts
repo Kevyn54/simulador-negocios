@@ -1,7 +1,7 @@
-export async function api(ruta: string, datos?: Record<string, FormDataEntryValue>) {
+export async function api(ruta: string, datos?: Record<string, FormDataEntryValue>, revision?: string) {
   const respuesta = await fetch("/api/" + ruta, {
     method: datos ? (ruta === "negocio" ? "PUT" : "POST") : "GET",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...(revision && { "X-Perfil": revision }) },
     body: JSON.stringify(datos),
     cache: "no-store",
   });

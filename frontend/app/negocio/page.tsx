@@ -6,24 +6,31 @@ import { Card } from "@/components/ui/card";
 import { api, mensaje } from "@/lib/api";
 
 const grupos = [
-  { titulo: "Datos del Negocio", campos: [
+  { conTope: false, titulo: "Datos del Negocio", campos: [
     ["nombreComercial", "Nombre comercial"], ["razonSocial", "Razón social"],
     ["direccion", "Dirección"], ["telefono", "Teléfono"],
   ] },
-  { titulo: "Facturación simulada", campos: [
+  { conTope: true, titulo: "Facturación simulada", campos: [
     ["ruc", "RUC (13 dígitos)", 13], ["regimen", "Régimen referencial"],
     ["establecimiento", "Establecimiento", 3], ["puntoEmision", "Punto de emisión", 3],
   ] },
 ] as const;
 
 export default function Negocio() {
+  const [revision, setRevision] = useState("");
   const [datos, setDatos] = useState<Record<string, string>>();
   const [error, setError] = useState("");
   const [guardado, setGuardado] = useState(false);
   const [ocupado, setOcupado] = useState(false);
 
   useEffect(() => {
-    api("negocio").then(r => r.json()).then(setDatos).catch(e => setError(mensaje(e)));
+    api("negocio").then(async r => {
+      const perfil = r.headers.get("X-Perfil");
+      if (!perfil) throw new Error("No se pudo verificar la sesión. Recarga la página.");
+      const valores = await r.json();
+      setRevision(perfil);
+      setDatos(valores);
+    }).catch(e => setError(mensaje(e)));
   }, []);
 
   async function guardar(event: FormEvent<HTMLFormElement>) {
@@ -34,7 +41,7 @@ export default function Negocio() {
     setGuardado(false);
     setError("");
     try {
-      const respuesta = await api("negocio", valores);
+      const respuesta = await api("negocio", valores, revision);
       setDatos(await respuesta.json());
       setGuardado(true);
     } catch (e) {
@@ -66,7 +73,7 @@ export default function Negocio() {
         </button>
       </div>
       <form onSubmit={guardar} onChange={() => setGuardado(false)} className="grid gap-5">
-        {grupos.map(({ titulo, campos }) => (
+        {grupos.map(({ titulo, campos, conTope }) => (
           <Card key={titulo} className="border-secondary/20 px-6">
             <h2 className="border-l-4 border-accent pl-3 text-xl font-bold text-primary">{titulo}</h2>
             <fieldset disabled={ocupado} className="grid gap-5 sm:grid-cols-2">
@@ -79,7 +86,7 @@ export default function Negocio() {
                     title={largo ? "Ingresa " + largo + " dígitos" : undefined} />
                 </label>
               ))}
-              {titulo === "Facturación simulada" && (
+              {conTope && (
                 <label>Tope de Consumidor Final (USD)
                   <input name="topeConsumidorFinal" type="number" min="0" max="9999999999.99"
                     step="0.01" defaultValue={datos.topeConsumidorFinal} required />
