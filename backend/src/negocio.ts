@@ -23,6 +23,9 @@ export function configuracion(db: PrismaClient) {
         establecimiento, puntoEmision, topeConsumidorFinal } = req.body ?? {};
       const datos = { nombreComercial, razonSocial, ruc, direccion, telefono, regimen,
         establecimiento, puntoEmision, topeConsumidorFinal };
+      if (!["Régimen General", "RIMPE Emprendedor", "RIMPE Negocio Popular"].includes(regimen)) {
+        return res.status(400).json({ error: "Selecciona un régimen válido." });
+      }
       const textos = [nombreComercial, razonSocial, direccion, telefono, regimen];
       if (textos.some(valor => typeof valor !== "string" || !valor.trim() || valor.length > 200)) {
         return res.status(400).json({ error: "Completa los campos con un máximo de 200 caracteres." });

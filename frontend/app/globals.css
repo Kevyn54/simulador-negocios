@@ -22,7 +22,7 @@
 
 @layer components {
   form label { @apply grid gap-2 text-sm font-semibold; }
-  form input {
+  form input, form select {
     @apply w-full rounded-lg border border-secondary/50 bg-white px-3 py-2.5 text-base font-normal focus:outline-2 focus:outline-secondary;
   }
   .accion {

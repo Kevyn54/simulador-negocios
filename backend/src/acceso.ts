@@ -1,3 +1,4 @@
+import { productos } from "./productos.ts";
 import { configuracion } from "./negocio.ts";
 import { argon2, createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { Router, type Response } from "express";
@@ -81,6 +82,7 @@ export function acceso(db: PrismaClient) {
   });
 
   router.use(configuracion(db));
+  router.use("/productos", productos(db));
 
   router.post("/salir", async (_req, res) => {
     await db.usuario.updateMany({
