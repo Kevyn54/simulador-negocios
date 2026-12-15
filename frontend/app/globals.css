@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+:root {
+  --primary: #3B2A7A;
+  --secondary: #6B4FA0;
+  --destructive: #C0392B;
+  --accent: #E09A4A;
+  --foreground: #3A3340;
+  --background: #F5F3F7;
+}
+
+@theme inline {
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-destructive: var(--destructive);
+  --color-accent: var(--accent);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --color-card: white;
+  --color-card-foreground: var(--foreground);
+}
