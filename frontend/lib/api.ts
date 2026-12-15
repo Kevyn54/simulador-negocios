@@ -1,4 +1,4 @@
-export async function api(ruta: string, datos?: Record<string, FormDataEntryValue>, revision?: string, metodo?: "POST" | "PUT") {
+export async function api(ruta: string, datos?: object, revision?: string, metodo?: "POST" | "PUT") {
   const respuesta = await fetch("/api/" + ruta, {
     method: metodo ?? (datos ? (ruta === "negocio" ? "PUT" : "POST") : "GET"),
     headers: { "Content-Type": "application/json", ...(revision && { "X-Perfil": revision }) },

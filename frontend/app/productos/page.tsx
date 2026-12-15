@@ -62,7 +62,7 @@ export default function Productos() {
                     <tr key={p.id} className="border-b border-secondary/20 [&>td]:p-3">
                       <td><strong>{p.nombre}</strong><div>{p.codigo} · {p.tipo === "BIEN" ? "Bien" : "Servicio"}</div></td>
                       <td>{p.iva}</td><td>${p.precioFinal}</td>
-                      <td>{p.tipo === "BIEN" ? p.stock : "—"}
+                      <td>{p.tipo === "BIEN" ? Number(p.stock) : "—"}
                         {p.stockBajo && <span className="flex items-center gap-1 font-semibold text-destructive">
                           <TriangleAlert size={15} aria-hidden />Stock bajo</span>}
                       </td>
