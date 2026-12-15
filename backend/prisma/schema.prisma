@@ -18,6 +18,8 @@ model Usuario {
 }
 
 model Negocio {
+  ultimoSecuencial    Int        @default(0)
+  facturas            Factura[]
   clientes            Cliente[]
   ventas              Venta[]
   productos           Producto[]
@@ -94,6 +96,7 @@ model Cliente {
 }
 
 model Venta {
+  factura     Factura?
   id          String             @id @default(uuid())
   negocioId   String
   negocio     Negocio            @relation(fields: [negocioId], references: [usuarioId])
@@ -132,4 +135,21 @@ model LineaVenta {
   total          Decimal  @db.Decimal(23, 2)
 
   @@unique([ventaId, posicion])
+}
+
+model Factura {
+  id          String   @id @default(uuid())
+  negocioId   String
+  negocio     Negocio  @relation(fields: [negocioId], references: [usuarioId])
+  ventaId     String   @unique
+  venta       Venta    @relation(fields: [ventaId], references: [id])
+  fecha       DateTime @default(now())
+  numero      String
+  secuencial  Int
+  claveAcceso String   @db.VarChar(49)
+  estado      String   @default("Autorizada (Simulada)")
+  emisor      Json
+  cliente     Json
+
+  @@unique([negocioId, secuencial])
 }

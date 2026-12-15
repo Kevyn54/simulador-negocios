@@ -1,3 +1,4 @@
+import { facturas } from "./facturas.ts";
 import { ventas } from "./ventas.ts";
 import { clientes, consumidorFinal } from "./clientes.ts";
 import { productos } from "./productos.ts";
@@ -93,6 +94,7 @@ export function acceso(db: PrismaClient) {
   });
   router.use("/clientes", clientes(db));
   router.use("/ventas", ventas(db));
+  router.use("/facturas", facturas(db));
   router.use(configuracion(db));
   router.use("/productos", productos(db));
 

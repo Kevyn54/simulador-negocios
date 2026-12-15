@@ -27,6 +27,7 @@ export function ventas(db: PrismaClient) {
       where: { negocioId: res.locals.usuario.id },
       orderBy: { fecha: "desc" }, omit: { negocioId: true },
       include: {
+        factura: { select: { id: true, estado: true, numero: true } },
         cliente: { select: { nombre: true, identificacion: true } },
         lineas: { orderBy: { posicion: "asc" } },
       },
@@ -124,6 +125,8 @@ export function ventas(db: PrismaClient) {
         if (!await tx.venta.findUnique({ where })) throw new ErrorVenta("Venta no disponible.", 404);
         throw new ErrorVenta("La Venta ya está anulada.", 409);
       }
+
+      await tx.factura.updateMany({ where: { ventaId: id, negocioId }, data: { estado: "Anulada" } });
 
       // Revertir cada salida real una vez, en el mismo orden de bloqueo que al vender.
       const salidas = await tx.movimientoKardex.findMany({
