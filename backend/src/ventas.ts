@@ -14,6 +14,14 @@ export function ventas(db: PrismaClient) {
     res.json(calcular(lineas, productos));
   });
 
+  router.get("/ingresos", async (_req, res) => {
+    const { _sum } = await db.venta.aggregate({
+      where: { negocioId: res.locals.usuario.id, estado: { in: ["Pagada", "Pendiente"] } },
+      _sum: { subtotal: true },
+    });
+    res.json({ ingresosNetos: _sum.subtotal?.toFixed(2) ?? "0.00" });
+  });
+
   router.get("/", async (_req, res) => {
     const lista = await db.venta.findMany({
       where: { negocioId: res.locals.usuario.id },
@@ -82,6 +90,60 @@ export function ventas(db: PrismaClient) {
       return { id: creada.id, clienteId, estado, formaPago, lineas, subtotales, ...importes };
     });
     res.status(201).json(venta);
+  });
+
+  router.post(["/:id/cobrar", "/:id/anular"], (req, _res, next) => {
+    if (Array.isArray(req.body) || Object.keys(req.body ?? {}).length) {
+      throw new ErrorVenta("Una Venta confirmada no admite cambios en sus datos.");
+    }
+    next();
+  });
+
+  router.post("/:id/cobrar", async (req, res) => {
+    const where = { id: req.params.id, negocioId: res.locals.usuario.id };
+    const { count } = await db.venta.updateMany({
+      where: { ...where, estado: "Pendiente" }, data: { estado: "Pagada" },
+    });
+    if (!count) {
+      if (!await db.venta.findUnique({ where })) throw new ErrorVenta("Venta no disponible.", 404);
+      throw new ErrorVenta("Solo puedes cobrar una Venta pendiente.", 409);
+    }
+    res.json({ id: where.id, estado: "Pagada" });
+  });
+
+  router.post("/:id/anular", async (req, res) => {
+    const negocioId: string = res.locals.usuario.id;
+    const id = req.params.id;
+    await db.$transaction(async tx => {
+      const where = { id, negocioId };
+      const { count } = await tx.venta.updateMany({
+        where: { ...where, estado: { in: ["Pendiente", "Pagada"] } },
+        data: { estado: "Anulada" },
+      });
+      if (!count) {
+        if (!await tx.venta.findUnique({ where })) throw new ErrorVenta("Venta no disponible.", 404);
+        throw new ErrorVenta("La Venta ya está anulada.", 409);
+      }
+
+      // Revertir cada salida real una vez, en el mismo orden de bloqueo que al vender.
+      const salidas = await tx.movimientoKardex.findMany({
+        where: { ventaId: id, tipo: "SALIDA", producto: { negocioId } },
+        orderBy: { productoId: "asc" },
+      });
+      for (const { productoId, salida, costoUnitario } of salidas) {
+        const producto = await tx.producto.update({
+          where: { id: productoId, negocioId }, data: { stock: { increment: salida } },
+          select: { stock: true },
+        });
+        await tx.movimientoKardex.create({
+          data: {
+            productoId, ventaId: id, tipo: "ENTRADA", motivo: "Anulación de Venta",
+            entrada: salida, costoUnitario, saldo: producto.stock,
+          },
+        });
+      }
+    });
+    res.json({ id, estado: "Anulada" });
   });
 
   const errores: ErrorRequestHandler = (error, _req, res, next) => {

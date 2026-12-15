@@ -184,3 +184,97 @@ test("si cambia la tarifa después del cálculo se exige revisar antes de confir
   assert.equal((await api("/productos"))[0].stock, "3.1254");
   await api("/ventas", { ...venta, totalPrevisto: "1.05", tarifas: ["0%"] }, 201);
 });
+
+async function ventaConfirmada(estado = "Pendiente") {
+  const api = await negocio();
+  const [{ id: clienteId }] = await api("/clientes");
+  const p = await api("/productos", bien, 201);
+  const servicio = await api("/productos", {
+    tipo: "SERVICIO", nombre: "Entrega", precioBase: "2", iva: "Exento",
+  }, 201);
+  const lineas = [
+    { productoId: p.id, cantidad: "1" },
+    { productoId: p.id, cantidad: "0.1254" },
+    { productoId: servicio.id, cantidad: "1" },
+  ];
+  const venta = await api("/ventas", { ...pago, estado, clienteId, lineas }, 201);
+  return { api, ruta: "/ventas/" + venta.id, venta, kardex: "/productos/" + p.id + "/kardex",
+    kardexServicio: "/productos/" + servicio.id + "/kardex" };
+}
+
+test("cobrar una Venta Pendiente cambia solo el estado y no admite un segundo cobro", async () => {
+  const { api, ruta, kardex } = await ventaConfirmada();
+  const [antes] = await api("/ventas");
+  const movimientos = await api(kardex);
+  const cobrada = await api(ruta + "/cobrar", {});
+  assert.equal(cobrada.estado, "Pagada");
+  await api(ruta + "/cobrar", {}, 409);
+  assert.deepEqual(await api("/ventas"), [{ ...antes, estado: "Pagada" }]);
+  assert.deepEqual(await api(kardex), movimientos);
+});
+
+test("anular una Venta pagada repone los bienes al costo de salida sin cambiar el documento", async () => {
+  const { api, ruta, venta, kardex, kardexServicio } = await ventaConfirmada("Pagada");
+  const [antes] = await api("/ventas");
+  const originales = await api(kardex);
+  const anulada = await api(ruta + "/anular", {});
+  assert.equal(anulada.estado, "Anulada");
+  await api(ruta + "/cobrar", {}, 409);
+  await api(ruta + "/anular", {}, 409);
+  assert.deepEqual(await api("/ventas"), [{ ...antes, estado: "Anulada" }]);
+  const movimientos = await api(kardex);
+  assert.deepEqual(movimientos.slice(0, 2), originales);
+  assert.equal(movimientos.length, 3);
+  const entrada = movimientos[2];
+  assert.equal(entrada.tipo, "ENTRADA");
+  assert.equal(entrada.motivo, "Anulación de Venta");
+  assert.equal(entrada.ventaId, venta.id);
+  assert.equal(entrada.entrada, "1.1254");
+  assert.equal(entrada.costoUnitario, "0.4321");
+  assert.equal(entrada.saldo, "3.1254");
+  assert.equal((await api("/productos?q=Pan"))[0].stock, "3.1254");
+  assert.deepEqual(await api(kardexServicio), []);
+});
+
+test("anular una pendiente en paralelo repone una sola vez y excluye su subtotal de ingresos", async () => {
+  const { api, kardex, ruta } = await ventaConfirmada();
+  const [{ id: clienteId }] = await api("/clientes");
+  const [{ id: productoId }] = await api("/productos?q=Entrega");
+  await api("/ventas", { ...pago, clienteId, lineas: [{ productoId, cantidad: 1 }] }, 201);
+  assert.equal((await api("/ventas/ingresos")).ingresosNetos, "5.18");
+  const anular = () => api(ruta + "/anular", {}, 0);
+  assert.deepEqual((await Promise.all([anular(), anular()])).sort(), [200, 409]);
+  assert.equal((await api("/ventas/ingresos")).ingresosNetos, "2.00");
+  assert.equal((await api(kardex)).length, 3);
+  assert.equal((await api("/productos?q=Pan"))[0].stock, "3.1254");
+  await api(ruta + "/cobrar", {}, 409);
+});
+
+test("una Venta confirmada no acepta edición de líneas ni importes, tampoco al cobrar o anular", async () => {
+  const { api, ruta, kardex } = await ventaConfirmada();
+  const original = await api("/ventas");
+  const cambio = { lineas: [], total: "0.00", estado: "Pagada" };
+  for (const metodo of ["PUT", "PATCH"]) await api(ruta, cambio, 404, metodo);
+  await api(ruta + "/cobrar", cambio, 400);
+  await api(ruta + "/anular", cambio, 400);
+  assert.deepEqual(await api("/ventas"), original);
+  assert.equal((await api(kardex)).length, 2);
+});
+
+test("un Negocio ajeno no puede cobrar, anular ni sumar la Venta a sus ingresos", async () => {
+  const { api, ruta, kardex } = await ventaConfirmada();
+  const otro = await negocio();
+  const original = await api("/ventas");
+  const movimientos = await api(kardex);
+  for (const accion of ["/cobrar", "/anular"]) {
+    await otro(ruta + accion, {}, 404);
+    const r = await fetch(base + ruta + accion, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
+    });
+    assert.equal(r.status, 401);
+  }
+  assert.equal((await otro("/ventas/ingresos")).ingresosNetos, "0.00");
+  assert.deepEqual(await api("/ventas"), original);
+  assert.deepEqual(await api(kardex), movimientos);
+  assert.equal((await api("/ventas/ingresos")).ingresosNetos, "3.18");
+});
