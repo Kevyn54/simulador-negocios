@@ -79,7 +79,7 @@ export function facturas(db: PrismaClient) {
       const { establecimiento, puntoEmision, topeConsumidorFinal: tope } = negocio;
       if (venta.cliente.identificacion === consumidorFinal.identificacion && venta.total.gt(tope)) {
         return { status: 409, error: "El total supera el tope de $" + tope.toFixed(2) +
-          " para Consumidor Final. Debes identificar al Cliente. Registra una Venta nominativa para facturar." };
+          " para Consumidor Final. Debes identificar al Cliente. Para corregir la Venta, anúlala antes de registrarla con el Cliente identificado." };
       }
       if (!/^\d{13}$/.test(negocio.ruc)) {
         return { status: 409, error: "Completa el RUC de 13 dígitos en Mi Negocio antes de emitir." };
