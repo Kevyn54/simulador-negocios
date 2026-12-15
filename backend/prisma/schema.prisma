@@ -18,15 +18,55 @@ model Usuario {
 }
 
 model Negocio {
-  usuarioId           String  @id
-  usuario             Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
-  nombreComercial     String  @default("")
-  razonSocial         String  @default("")
-  ruc                 String  @default("")
-  direccion           String  @default("")
-  telefono            String  @default("")
-  establecimiento     String  @default("001")
-  puntoEmision        String  @default("001")
-  regimen             String  @default("")
-  topeConsumidorFinal Decimal @default(50) @db.Decimal(12, 2)
+  productos           Producto[]
+  usuarioId           String     @id
+  usuario             Usuario    @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  nombreComercial     String     @default("")
+  razonSocial         String     @default("")
+  ruc                 String     @default("")
+  direccion           String     @default("")
+  telefono            String     @default("")
+  establecimiento     String     @default("001")
+  puntoEmision        String     @default("001")
+  regimen             String     @default("")
+  topeConsumidorFinal Decimal    @default(50) @db.Decimal(12, 2)
+}
+
+enum TipoProducto {
+  BIEN
+  SERVICIO
+}
+
+model Producto {
+  id                     String             @id @default(uuid())
+  negocioId              String
+  negocio                Negocio            @relation(fields: [negocioId], references: [usuarioId])
+  tipo                   TipoProducto
+  codigo                 String
+  nombre                 String
+  codigoBarras           String             @default("")
+  categoria              String             @default("")
+  unidad                 String             @default("")
+  precioBase             Decimal            @db.Decimal(12, 2)
+  iva                    String
+  stock                  Decimal            @default(0) @db.Decimal(14, 4)
+  stockMinimo            Decimal            @default(0) @db.Decimal(14, 4)
+  costoPromedioPonderado Decimal            @default(0) @db.Decimal(14, 4)
+  costoReferencial       Decimal            @default(0) @db.Decimal(14, 4)
+  kardex                 MovimientoKardex[]
+
+  @@unique([negocioId, codigo])
+}
+
+model MovimientoKardex {
+  id            String   @id @default(uuid())
+  productoId    String
+  producto      Producto @relation(fields: [productoId], references: [id])
+  fecha         DateTime @default(now())
+  motivo        String
+  entrada       Decimal  @db.Decimal(14, 4)
+  costoUnitario Decimal  @db.Decimal(14, 4)
+  saldo         Decimal  @db.Decimal(14, 4)
+
+  @@index([productoId, fecha])
 }

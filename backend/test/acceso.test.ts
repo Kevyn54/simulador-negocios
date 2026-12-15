@@ -55,7 +55,7 @@ test("el inicio rechaza una clave incorrecta y renueva la sesión con la correct
 
 const negocio = {
   nombreComercial: "Taller", razonSocial: "Taller del Centro", ruc: "0123456789001",
-  direccion: "Riobamba", telefono: "0991234567", regimen: "General",
+  direccion: "Riobamba", telefono: "0991234567", regimen: "Régimen General",
   establecimiento: "002", puntoEmision: "003", topeConsumidorFinal: "35.25",
 };
 
@@ -115,4 +115,14 @@ test("un formulario abierto antes de cambiar de cuenta no sobrescribe otro Negoc
   });
   assert.equal(cambio.status, 409);
   assert.equal((await (await api("/negocio", undefined, b)).json()).ruc, "");
+});
+
+test("el Negocio solo admite los tres regímenes disponibles", async () => {
+  const cookie = sesion(await api("/registro", cuenta()));
+  for (const regimen of ["Régimen General", "RIMPE Emprendedor", "RIMPE Negocio Popular"]) {
+    const r = await api("/negocio", { ...negocio, regimen }, cookie);
+    assert.equal(r.status, 200);
+    assert.equal((await r.json()).regimen, regimen);
+  }
+  assert.equal((await api("/negocio", { ...negocio, regimen: "Otro" }, cookie)).status, 400);
 });
