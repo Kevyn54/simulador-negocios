@@ -1,0 +1,15 @@
+@media print {
+  @page { size: A4; margin: 14mm 12mm; }
+  body:has(.ride) { background: white; color: black; }
+  body:has(.ride) > header, nextjs-portal { display: none; }
+  body:has(.ride) main { padding: 0; max-width: none; }
+  .ride { display: block; padding: 0; border: 0; box-shadow: none; font-size: 10pt; }
+  .ride > * { margin-bottom: 4mm; }
+  .ride .cabecera { grid-template-columns: 1fr 1fr; }
+  .ride .detalle { overflow: visible; }
+  .ride th, .ride td { padding: 1.5mm; overflow-wrap: anywhere; }
+  .ride thead { display: table-header-group; background: white; color: black; border-bottom: 1pt solid; }
+  .ride tr, .ride section, .ride dl, .ride .sello { break-inside: avoid; }
+  .ride .sello { font-size: 11pt; }
+  .ride svg { max-width: 125mm; }
+}

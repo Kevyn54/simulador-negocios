@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { type Cliente, useLista } from "@/lib/directorio";
 
 type Venta = {
+  factura: { id: string; numero: string } | null;
   id: string; fecha: string; cliente: Cliente; estado: "Pendiente" | "Pagada" | "Anulada"; formaPago: string;
   subtotal: string; descuento: string; iva: string; total: string;
   lineas: { id: string; nombre: string; cantidad: string; total: string; tarifa: string }[];
@@ -30,8 +31,28 @@ export default function Ventas() {
   const [aviso, setAviso] = useState("");
   const anulando = operacion?.accion === "anular";
 
+  const [errorEmision, setErrorEmision] = useState<{ id: string; texto: string }>();
+
+  async function emitir(ventaId: string) {
+    if (ocupado) return;
+    setOcupado(true);
+    setErrorEmision(undefined);
+    setAviso("");
+    try {
+      const respuesta = await api("facturas", { ventaId }, revision);
+      const factura = await respuesta.json();
+      setLista(prev => prev.map(v => v.id === ventaId ? { ...v, factura } : v));
+      window.location.assign("/facturas/" + factura.id);
+    } catch (err) {
+      setErrorEmision({ id: ventaId, texto: mensaje(err) });
+    } finally {
+      setOcupado(false);
+    }
+  }
+
   function solicitar(venta: Venta, accion: Operacion["accion"]) {
     setAviso("");
+    setErrorEmision(undefined);
     setFallo("");
     setOperacion({ venta, accion });
     dialogo.current?.showModal();
@@ -85,17 +106,28 @@ export default function Ventas() {
                   <p className="border-t border-secondary/20 pt-2">Descuento: ${v.descuento} · Subtotal neto: ${v.subtotal} · IVA: ${v.iva}</p>
                 </div>
               </details>
+              {errorEmision?.id === v.id && <p className="mt-3" role="alert">{errorEmision.texto}</p>}
+              {v.factura && (
+                <Link className="enlace mt-3 inline-block" href={"/facturas/" + v.factura.id}>
+                  Ver RIDE · {v.factura.numero}{v.estado === "Anulada" && " · Anulada"}
+                </Link>
+              )}
             {v.estado === "Anulada" ? (
               <p className="mt-3 text-sm text-destructive">Excluida de los ingresos.</p>
             ) : (
               <div className="mt-3 flex flex-wrap justify-end gap-3">
+                {!v.factura && (
+                  <button disabled={ocupado} className="accion px-4 py-2 text-sm" onClick={() => emitir(v.id)}>
+                    Emitir Factura
+                  </button>
+                )}
                 {v.estado === "Pendiente" && (
-                  <button className="accion px-4 py-2 text-sm" onClick={() => solicitar(v, "cobrar")}>
+                  <button className="accion px-4 py-2 text-sm" disabled={ocupado} onClick={() => solicitar(v, "cobrar")}>
                     Marcar como Pagada
                   </button>
                 )}
                 <button className="cursor-pointer rounded-lg border border-destructive px-4 py-2 text-sm font-semibold text-destructive hover:bg-destructive/10"
-                  onClick={() => solicitar(v, "anular")}>Anular</button>
+                  disabled={ocupado} onClick={() => solicitar(v, "anular")}>Anular</button>
               </div>
             )}
             </article>
@@ -111,7 +143,7 @@ export default function Ventas() {
           <div id="detalle-operacion" className="grid gap-3">
             <strong className="wrap-anywhere">{operacion?.venta.cliente.nombre} · ${operacion?.venta.total}</strong>
             <p>{anulando
-              ? "Los bienes volverán al inventario y la Venta se excluirá de los ingresos. Esta acción no se puede deshacer."
+              ? "Los bienes volverán al inventario y la Venta se excluirá de los ingresos. Si existe una Factura, también se anulará. Esta acción no se puede deshacer."
               : "Confirma que recibiste el importe completo de la Venta."}</p>
           </div>
           {fallo && <p role="alert">{fallo}</p>}
