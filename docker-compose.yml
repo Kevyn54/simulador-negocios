@@ -31,6 +31,7 @@ services:
   frontend:
     build: ./frontend
     environment:
+      BACKEND_URL: http://backend:4000
       NEXT_TELEMETRY_DISABLED: "1"
     ports:
       - "127.0.0.1:${FRONTEND_PORT:-3000}:3000"
