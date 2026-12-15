@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { LogOut, Save } from "lucide-react";
+import { Menu } from "@/components/menu";
 import { Card } from "@/components/ui/card";
 import { api, mensaje } from "@/lib/api";
 
@@ -66,6 +67,7 @@ export default function Negocio() {
 
   return (
     <div className="mx-auto max-w-3xl">
+      <Menu activo="negocio" />
       <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-bold text-primary">Configuración del Negocio</h1>
         <button type="button" className="enlace flex items-center gap-2" disabled={ocupado} onClick={salir}>
@@ -79,11 +81,18 @@ export default function Negocio() {
             <fieldset disabled={ocupado} className="grid gap-5 sm:grid-cols-2">
               {campos.map(([nombre, etiqueta, largo]) => (
                 <label key={nombre}>{etiqueta}
-                  <input name={nombre} defaultValue={datos[nombre]} required maxLength={largo ?? 200}
+                  {nombre === "regimen" ? (
+                    <select name="regimen" required defaultValue={datos.regimen === "General" ? "Régimen General" : datos.regimen}>
+                      <option value="">Selecciona un régimen</option>
+                      <option>Régimen General</option>
+                      <option>RIMPE Emprendedor</option>
+                      <option>RIMPE Negocio Popular</option>
+                    </select>
+                  ) : <input name={nombre} defaultValue={datos[nombre]} required maxLength={largo ?? 200}
                     type={nombre === "telefono" ? "tel" : "text"}
                     inputMode={largo ? "numeric" : undefined}
                     pattern={largo ? "[0-9]{" + largo + "}" : undefined}
-                    title={largo ? "Ingresa " + largo + " dígitos" : undefined} />
+                    title={largo ? "Ingresa " + largo + " dígitos" : undefined} />}
                 </label>
               ))}
               {conTope && (
