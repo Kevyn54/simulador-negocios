@@ -101,3 +101,18 @@ test("al entrar de nuevo o cerrar sesión se revoca la cookie anterior", async (
   assert.equal((await api("/salir", {}, actual)).status, 204);
   assert.equal((await api("/negocio", undefined, actual)).status, 401);
 });
+
+test("un formulario abierto antes de cambiar de cuenta no sobrescribe otro Negocio", async () => {
+  const a = sesion(await api("/registro", cuenta()));
+  const b = sesion(await api("/registro", cuenta()));
+  const perfil = await api("/negocio", undefined, a);
+  const revision = perfil.headers.get("x-perfil");
+  assert.ok(revision);
+  const cambio = await fetch(base + "/negocio", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", cookie: b, "X-Perfil": revision },
+    body: JSON.stringify(negocio),
+  });
+  assert.equal(cambio.status, 409);
+  assert.equal((await (await api("/negocio", undefined, b)).json()).ruc, "");
+});

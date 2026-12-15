@@ -1,6 +1,7 @@
+import { configuracion } from "./negocio.ts";
 import { argon2, createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { Router, type Response } from "express";
-import { Prisma, type Negocio, type PrismaClient } from "@prisma/client";
+import { Prisma, type PrismaClient } from "@prisma/client";
 
 const duracion = 8 * 60 * 60 * 1000;
 const opciones = {
@@ -23,10 +24,6 @@ function nuevaSesion() {
     datos: { sesion: huella(token), vence: new Date(Date.now() + duracion) },
     enviar: (res: Response) => res.cookie("sesion", token, { ...opciones, maxAge: duracion }),
   };
-}
-
-function perfil({ usuarioId, topeConsumidorFinal, ...datos }: Negocio) {
-  return { ...datos, topeConsumidorFinal: topeConsumidorFinal.toFixed(2) };
 }
 
 export function acceso(db: PrismaClient) {
@@ -78,41 +75,12 @@ export function acceso(db: PrismaClient) {
       select: { id: true, sesion: true },
     });
     if (!usuario) return res.status(401).json({ error: "Inicia sesión para continuar." });
+    res.locals.revision = huella("perfil:" + usuario.sesion);
     res.locals.usuario = usuario;
     next();
   });
 
-  router.route("/negocio")
-    .get(async (_req, res) => {
-      const negocio = await db.negocio.findUniqueOrThrow({
-        where: { usuarioId: res.locals.usuario.id },
-      });
-      res.json(perfil(negocio));
-    })
-    .put(async (req, res) => {
-      const { nombreComercial, razonSocial, ruc, direccion, telefono, regimen,
-        establecimiento, puntoEmision, topeConsumidorFinal } = req.body ?? {};
-      const datos = { nombreComercial, razonSocial, ruc, direccion, telefono, regimen,
-        establecimiento, puntoEmision, topeConsumidorFinal };
-      const textos = [nombreComercial, razonSocial, direccion, telefono, regimen];
-      if (textos.some(valor => typeof valor !== "string" || !valor.trim() || valor.length > 200)) {
-        return res.status(400).json({ error: "Completa los campos con un máximo de 200 caracteres." });
-      }
-      if (typeof ruc !== "string" || !/^\d{13}$/.test(ruc)) {
-        return res.status(400).json({ error: "El RUC debe tener 13 dígitos." });
-      }
-      if ([establecimiento, puntoEmision].some(v => typeof v !== "string" || !/^\d{3}$/.test(v))) {
-        return res.status(400).json({ error: "Usa tres dígitos en establecimiento y punto de emisión." });
-      }
-      if (!["number", "string"].includes(typeof topeConsumidorFinal) ||
-          !/^\d{1,10}(\.\d{1,2})?$/.test(String(topeConsumidorFinal))) {
-        return res.status(400).json({ error: "El tope debe ser positivo o cero, con hasta dos decimales." });
-      }
-      const negocio = await db.negocio.update({
-        where: { usuarioId: res.locals.usuario.id }, data: datos,
-      });
-      res.json(perfil(negocio));
-    });
+  router.use(configuracion(db));
 
   router.post("/salir", async (_req, res) => {
     await db.usuario.updateMany({
