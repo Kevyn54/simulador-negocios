@@ -1,7 +1,7 @@
 import { Router } from "express";
 import type { Negocio, PrismaClient } from "@prisma/client";
 
-function perfil({ usuarioId, topeConsumidorFinal, ...datos }: Negocio) {
+function perfil({ usuarioId, ultimoSecuencial, topeConsumidorFinal, ...datos }: Negocio) {
   return { ...datos, topeConsumidorFinal: topeConsumidorFinal.toFixed(2) };
 }
 

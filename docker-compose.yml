@@ -30,7 +30,9 @@ services:
 
   frontend:
     build: ./frontend
+    command: ["npm", "run", "dev", "--", "--webpack"]
     environment:
+      WATCHPACK_POLLING: "true"
       BACKEND_URL: http://backend:4000
       NEXT_TELEMETRY_DISABLED: "1"
     ports:
