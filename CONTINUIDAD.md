@@ -1,8 +1,9 @@
 # CONTINUIDAD — Simulador de Negocios (CEDEMI, MIES-ESPOCH)
 
 Documento para retomar el desarrollo con cualquier agente (Codex, Antigravity, Claude) sin romper lo
-existente. Actualizado: 15/12/2026. **Estado: requerimientos y plan aprobados por el tutor externo
-(reunión del 15/12/2026). Aún no existe código.** Lee también `AGENTS.md` (reglas del proyecto).
+existente. Actualizado: 15/12/2026 (noche). **Estado: v1 entregada al tutor (Entregable 2). Tickets cerrados: #2, #3, #4,
+#8, #9, #10 (PR #13–#18), 33 pruebas aprobadas. En espera de retroalimentación del tutor antes de continuar.
+Siguiente orden sugerido: #7 Gastos → #6 Compras → #11 Panel → #5 Kardex → #12 (opcional).** Lee también `AGENTS.md` (reglas del proyecto).
 
 ## Reglas rápidas para el agente
 - No modificar el Anexo B, la planificación ni las evidencias (están fuera del repositorio).
